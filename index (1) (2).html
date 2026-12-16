@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimedia Lab - Sessions 04, 05, 06</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--mut:#6b7385;--pri:#4f46e5;--bd:#e2e6ef}
+@media (prefers-color-scheme:dark){:root{--bg:#10131c;--card:#1a1f2d;--text:#e8ebf4;--mut:#99a1b5;--pri:#818cf8;--bd:#2a3144}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:18px 24px;background:var(--pri);color:#fff}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
+.wrap{display:flex;gap:16px;padding:16px;max-width:1200px;margin:auto;flex-wrap:wrap}
+aside{flex:0 0 250px}main{flex:1;min-width:300px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--text);border-radius:10px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=range],select,input[type=number]{width:100%}
+input[type=number],select{padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+figure{margin:0;text-align:center}figcaption{font-size:12px;color:var(--mut);margin-top:4px}
+canvas{max-width:100%;border:1px solid var(--bd);border-radius:8px;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+pre{background:var(--bg);padding:10px;border-radius:8px;font-size:12px;overflow:auto;margin:8px 0 0}
+.sec{display:none}.sec.on{display:block}h2{margin:0 0 10px;font-size:17px}
+.sw{width:100%;height:40px;border-radius:8px;border:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<header><h1>Multimedia Systems &amp; Programming - Image Lab</h1><p>Sessions 04 Digital Images · 05 Histogram · 06 Color Models (CMY/CMYK) - Sinai University</p></header>
+<div class="wrap">
+<aside>
+ <div class="card"><b>Image</b>
+  <label>Upload (jpg / png)</label><input type="file" id="file" accept="image/*">
+  <p style="font-size:12px;color:var(--mut)">No file? A sample image is used. Large images are scaled to 512px.</p>
+  <pre id="info"></pre></div>
+</aside>
+<main>
+ <div class="tabs" id="tabs"><button data-t="s04" class="on">04 · Digital Images</button><button data-t="s05">05 · Histogram</button><button data-t="s06">06 · CMY / CMYK</button></div>
+
+ <!-- ===== Session 04 ===== -->
+ <section class="sec on card" id="s04"><h2>Session 04 - Digital Images</h2>
+  <div class="row"><div><label>Threshold T: <b id="tV">127</b></label><input type="range" id="t" min="0" max="255" value="127"></div>
+   <div><label>Rotate</label><select id="rot"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">90° counter-clockwise</option></select></div></div>
+  <div class="row"><div><label>Resize width</label><input type="number" id="rw" value="300" min="10" max="2000"></div>
+   <div><label>Resize height</label><input type="number" id="rh" value="300" min="10" max="2000"></div></div>
+  <div class="grid" style="margin-top:12px">
+   <figure><canvas id="c04o"></canvas><figcaption>Original (RGB)</figcaption></figure>
+   <figure><canvas id="c04g"></canvas><figcaption>Grayscale</figcaption></figure>
+   <figure><canvas id="c04b"></canvas><figcaption>Binary threshold</figcaption></figure>
+   <figure><canvas id="c04r"></canvas><figcaption id="c04rc">Resized</figcaption></figure>
+   <figure><canvas id="c04t"></canvas><figcaption>Rotated</figcaption></figure></div></section>
+
+ <!-- ===== Session 05 ===== -->
+ <section class="sec card" id="s05"><h2>Session 05 - Histogram</h2>
+  <div class="row"><div><label>Type</label><select id="ht"><option value="gray">Gray (calcHist)</option><option value="color">Color (B,G,R)</option><option value="mask">Masked region</option></select></div>
+   <div><label>Bins: <b id="bV">256</b></label><input type="range" id="bins" min="2" max="256" value="256"></div></div>
+  <div class="row" id="maskBox" style="display:none"><div><label>y1</label><input type="number" id="y1" value="50"></div><div><label>y2</label><input type="number" id="y2" value="150"></div>
+   <div><label>x1</label><input type="number" id="x1" value="50"></div><div><label>x2</label><input type="number" id="x2" value="150"></div></div>
+  <canvas id="hc" width="700" height="300" style="width:100%;margin-top:12px"></canvas>
+  <pre id="hinfo"></pre></section>
+
+ <!-- ===== Session 06 ===== -->
+ <section class="sec card" id="s06"><h2>Session 06 - Color Models</h2>
+  <div class="grid">
+   <figure><canvas id="c06o"></canvas><figcaption>Original (RGB)</figcaption></figure>
+   <figure><canvas id="c06cmy"></canvas><figcaption>CMY (negative of RGB)</figcaption></figure>
+   <figure><canvas id="c06wh"></canvas><figcaption>cH (Horizontal detail) - Haar wavelet</figcaption></figure></div>
+  <h3 style="margin:16px 0 6px;font-size:15px">CMYK separations (darker = more ink)</h3>
+  <div class="grid">
+   <figure><canvas id="cc"></canvas><figcaption>Cyan</figcaption></figure><figure><canvas id="cm"></canvas><figcaption>Magenta</figcaption></figure>
+   <figure><canvas id="cy"></canvas><figcaption>Yellow</figcaption></figure><figure><canvas id="ck"></canvas><figcaption>Black (K)</figcaption></figure></div>
+  <h3 style="margin:16px 0 6px;font-size:15px">Single-pixel converter (RGB to CMYK)</h3>
+  <div class="row"><div><input type="color" id="pick" value="#ff0000" class="sw"></div><div style="flex:3"><pre id="pix"></pre></div></div></section>
+ </main></div>
+
+<script>
+// Every function below is a JavaScript port of the Python code from the sessions.
+let W=0,H=0,RGBA=null; // current image
+const $=id=>document.getElementById(id);
+const clamp=v=>Math.max(0,Math.min(255,v));
+
+// ---------- helpers ----------
+function putPixels(canvas,arr,w,h){canvas.width=w;canvas.height=h;const id=new ImageData(new Uint8ClampedArray(arr),w,h);canvas.getContext('2d').putImageData(id,0,0);}
+function fromGray(g){const o=new Uint8ClampedArray(g.length*4);for(let i=0;i<g.length;i++){o[4*i]=o[4*i+1]=o[4*i+2]=g[i];o[4*i+3]=255;}return o;}
+function rgbaOfCanvas(c){return c.getContext('2d').getImageData(0,0,c.width,c.height);}
+
+// ---------- load image (like cv2.imread + resize to max 512) ----------
+function setImage(img){
+  const s=Math.min(1,512/Math.max(img.width,img.height));
+  W=Math.round(img.width*s);H=Math.round(img.height*s);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);
+  RGBA=x.getImageData(0,0,W,H).data;
+  $('info').textContent=`shape = (${H}, ${W}, 3)\nimg[0][0] (B,G,R) = [${RGBA[2]}, ${RGBA[1]}, ${RGBA[0]}]`;
+  renderAll();
+}
+function sample(){
+  const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,300,0);g.addColorStop(0,'#00f');g.addColorStop(1,'#f00');x.fillStyle=g;x.fillRect(0,0,300,300);
+  x.strokeStyle='#eee';x.lineWidth=4;x.strokeRect(40,40,100,100);x.fillStyle='#fff';x.beginPath();x.arc(150,150,60,0,7);x.fill();
+  x.fillStyle='#0a0';x.fillRect(200,30,70,70);x.fillStyle='#222';x.fillRect(30,220,80,50);
+  const i=new Image();i.onload=()=>setImage(c);i.src=c.toDataURL();
+}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>setImage(i);i.src=URL.createObjectURL(f);};
+
+// ---------- Session 04 ----------
+// gray = cv2.cvtColor(img, COLOR_BGR2GRAY)  ->  0.299R + 0.587G + 0.114B
+function toGray(d){const g=new Uint8ClampedArray(W*H);for(let i=0;i<W*H;i++)g[i]=Math.round(.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2]);return g;}
+// cv2.threshold(gray, T, 255, THRESH_BINARY): pixel > T -> 255 else 0
+function threshold(g,T){return g.map(v=>v>T?255:0);}
+function render04(){
+  const T=+$('t').value;$('tV').textContent=T;
+  const o=new Uint8ClampedArray(RGBA);putPixels($('c04o'),o,W,H);
+  const g=toGray(RGBA);putPixels($('c04g'),fromGray(g),W,H);
+  putPixels($('c04b'),fromGray(threshold(g,T)),W,H);
+  const src=$('c04o'),rw=+$('rw').value||300,rh=+$('rh').value||300;   // cv2.resize(img,(W,H))
+  const r=$('c04r');r.width=rw;r.height=rh;r.getContext('2d').drawImage(src,0,0,rw,rh);$('c04rc').textContent=`Resized (${rw}, ${rh})`;
+  const a=+$('rot').value,t=$('c04t'),sw=a===180;                      // cv2.rotate
+  t.width=sw?W:H;t.height=sw?H:W;const cx=t.getContext('2d');cx.translate(t.width/2,t.height/2);cx.rotate(a*Math.PI/180);cx.drawImage(src,-W/2,-H/2);
+}
+
+// ---------- Session 05 ----------
+// cv2.calcHist([gray],[0],mask,[bins],[0,256])
+function calcHist(chan,bins,mask){const h=new Array(bins).fill(0);for(let i=0;i<chan.length;i++){if(mask&&!mask[i])continue;h[Math.min(bins-1,Math.floor(chan[i]*bins/256))]++;}return h;}
+function drawHist(series){
+  const c=$('hc'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  const mx=Math.max(1,...series.flatMap(s=>s.d)),n=series[0].d.length,bw=(c.width-40)/n;
+  x.strokeStyle='#999';x.beginPath();x.moveTo(30,10);x.lineTo(30,c.height-25);x.lineTo(c.width-5,c.height-25);x.stroke();
+  x.fillStyle='#777';x.font='11px sans-serif';x.fillText('0',26,c.height-10);x.fillText('255',c.width-25,c.height-10);x.fillText(String(mx),2,16);
+  series.forEach(s=>{x.fillStyle=s.col;x.globalAlpha=series.length>1?.55:1;s.d.forEach((v,i)=>{const bh=v/mx*(c.height-40);x.fillRect(32+i*bw,c.height-25-bh,Math.max(1,bw-.3),bh);});});x.globalAlpha=1;
+}
+function render05(){
+  const bins=+$('bins').value,type=$('ht').value;$('bV').textContent=bins;$('maskBox').style.display=type==='mask'?'flex':'none';
+  const g=toGray(RGBA),ch=k=>{const a=new Uint8ClampedArray(W*H);for(let i=0;i<W*H;i++)a[i]=RGBA[4*i+k];return a;};
+  let s,info;
+  if(type==='gray'){const h=calcHist(g,bins);s=[{d:h,col:'#4f46e5'}];info=`hist.shape = (${bins}, 1)\nhist.sum() = ${h.reduce((a,b)=>a+b)}   |   H*W = ${W*H}`;}
+  else if(type==='color'){s=[{d:calcHist(ch(2),bins),col:'blue'},{d:calcHist(ch(1),bins),col:'green'},{d:calcHist(ch(0),bins),col:'red'}];info='calcHist for each channel: B, G, R';}
+  else{const y1=+$('y1').value,y2=+$('y2').value,x1=+$('x1').value,x2=+$('x2').value;
+    const m=new Uint8Array(W*H);for(let y=Math.max(0,y1);y<Math.min(H,y2);y++)for(let x=Math.max(0,x1);x<Math.min(W,x2);x++)m[y*W+x]=255; // mask[y1:y2, x1:x2] = 255
+    const h=calcHist(g,bins,m);s=[{d:h,col:'#4f46e5'}];info=`mask[${y1}:${y2}, ${x1}:${x2}] = 255\npixels counted = ${h.reduce((a,b)=>a+b)}`;}
+  drawHist(s);$('hinfo').textContent=info;
+}
+
+// ---------- Session 06 ----------
+function rgbToCmyk(r,g,b){ // same as rgb_to_cmyk() in the session (eps guard 1e-10)
+  const rn=r/255,gn=g/255,bn=b/255,k=1-Math.max(rn,gn,bn),d=1-k+1e-10;
+  return [(1-rn-k)/d,(1-gn-k)/d,(1-bn-k)/d,k];
+}
+function render06(){
+  putPixels($('c06o'),new Uint8ClampedArray(RGBA),W,H);
+  const n=W*H,cmy=new Uint8ClampedArray(n*4),sep=[0,1,2,3].map(()=>new Uint8ClampedArray(n*4));
+  for(let i=0;i<n;i++){const r=RGBA[4*i],g=RGBA[4*i+1],b=RGBA[4*i+2];
+    cmy[4*i]=255-r;cmy[4*i+1]=255-g;cmy[4*i+2]=255-b;cmy[4*i+3]=255;          // C=1-R, M=1-G, Y=1-B
+    const v=rgbToCmyk(r,g,b);
+    for(let j=0;j<4;j++){const p=Math.round(255*(1-v[j]));sep[j][4*i]=sep[j][4*i+1]=sep[j][4*i+2]=p;sep[j][4*i+3]=255;} // gray_r
+  }
+  putPixels($('c06cmy'),cmy,W,H);renderWaveletH();
+  ['cc','cm','cy','ck'].forEach((id,j)=>putPixels($(id),sep[j],W,H));
+  pixel();
+}
+// pywt.dwt2(gray, 'haar') -> cH (horizontal detail). For each 2x2 block [[a,b],[c,d]]: cH = (a+b-c-d)/2
+// Rescaled to 0-255 for display (detail values can be negative).
+function renderWaveletH(){
+  const g=toGray(RGBA),w=W>>1,h=H>>1;if(w<1||h<1)return;
+  const o=new Float32Array(w*h);let lo=Infinity,hi=-Infinity;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const a=g[2*y*W+2*x],b=g[2*y*W+2*x+1],c=g[(2*y+1)*W+2*x],d=g[(2*y+1)*W+2*x+1];
+    const v=(a+b-c-d)/2;o[y*w+x]=v;if(v<lo)lo=v;if(v>hi)hi=v;
+  }
+  const px=new Uint8ClampedArray(w*h);
+  for(let i=0;i<px.length;i++)px[i]=Math.round((o[i]-lo)/(hi-lo+1e-10)*255);
+  putPixels($('c06wh'),fromGray(px),w,h);
+}
+function pixel(){const h=$('pick').value,r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16),v=rgbToCmyk(r,g,b);
+  $('pix').textContent=`RGB(${r}, ${g}, ${b})\nCMYK(${v.map(x=>x.toFixed(2)).join(', ')})`;}
+
+// ---------- UI ----------
+function renderAll(){if(!RGBA)return;render04();render05();render06();}
+['t','rot','rw','rh'].forEach(id=>$(id).oninput=()=>RGBA&&render04());
+['ht','bins','y1','y2','x1','x2'].forEach(id=>$(id).oninput=()=>RGBA&&render05());
+$('pick').oninput=pixel;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));});
+sample();
+</script>
+</body>
+</html>
